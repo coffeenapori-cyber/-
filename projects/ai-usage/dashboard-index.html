@@ -1,0 +1,320 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cu-wrap { display: grid; gap: var(--cds-gap-lg); }
+  .cu-head h1 { font: 400 var(--cds-font-size-title) var(--font-anthropic-serif); margin: 0 0 var(--cds-gap-xs); }
+  .cu-lede { margin: 0; color: var(--color-fg-muted); max-width: 46em; }
+  .cu-lede b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+  .cu-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-md); }
+  .cu-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: grid; gap: var(--cds-gap-xs); min-width: 0; }
+  .cu-tile .cu-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cu-tile .cu-num { font: 400 var(--cds-font-size-title) var(--font-anthropic-serif); font-variant-numeric: tabular-nums; line-height: 1.1; }
+  .cu-tile .cu-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cu-sec h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .cu-sec .cu-note { margin: 0 0 var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cu-chart { position: relative; min-height: 220px; }
+  .cu-chart svg { display: block; width: 100%; height: auto; }
+  .cu-chart .cu-axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cu-chart .cu-axis line, .cu-chart .cu-axis path { stroke: var(--cds-chart-axis); }
+  .cu-chart .cu-grid line { stroke: var(--cds-chart-grid); }
+  .cu-chart .cu-val { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .cu-chart .cu-cat { fill: var(--color-fg); font-size: var(--cds-font-size-caption); font-family: var(--font-anthropic-sans); }
+  .cu-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); color: var(--color-fg); max-width: 240px; }
+  .cu-tip .cu-tip-sub { color: var(--cds-text-secondary); }
+  .cu-tablewrap { overflow-x: auto; }
+  .cu-table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-body); }
+  .cu-table th, .cu-table td { text-align: left; padding: var(--cds-pad-sm) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+  .cu-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .cu-table td.cu-r, .cu-table th.cu-r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cu-table td.cu-muted { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cu-pill { display: inline-block; padding: 0 .5em; border-radius: 999px; border: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+  .cu-pill.cu-measured { color: var(--color-ok); border-color: var(--color-ok); }
+  .cu-foot { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cu-foot summary { cursor: pointer; }
+  .cu-foot p { margin: var(--cds-gap-xs) 0; max-width: 60em; }
+</style>
+
+<div class="cu-wrap">
+  <header class="cu-head" id="head">
+    <h1 id="title">Claude 使用量</h1>
+    <p class="cu-lede">直近の週（<b data-draw="week-label" data-source="week_latest">—</b>）は <b data-draw="lede-total" data-source="total_latest">—</b> ドル分。そのうち、あなたが手で使った会話は <b data-draw="lede-human-share" data-source="human_share_latest">—</b>％で、残りは定期タスクです。金額は定価換算の目安で、月額プランの請求とは別物です。</p>
+  </header>
+
+  <section class="cu-tiles" id="tiles">
+    <div class="cu-tile" id="tile-total">
+      <span class="cu-label">直近の週の合計</span>
+      <span class="cu-num" data-draw="tile-total" data-source="total_latest">—</span>
+      <span class="cu-sub">ドル（定価換算）</span>
+    </div>
+    <div class="cu-tile" id="tile-auto">
+      <span class="cu-label">定期タスク（自動）</span>
+      <span class="cu-num" data-draw="tile-auto" data-source="auto_latest">—</span>
+      <span class="cu-sub">ドル</span>
+    </div>
+    <div class="cu-tile" id="tile-human">
+      <span class="cu-label">人が使った会話</span>
+      <span class="cu-num" data-draw="tile-human" data-source="human_latest">—</span>
+      <span class="cu-sub">ドル</span>
+    </div>
+    <div class="cu-tile" id="tile-forecast">
+      <span class="cu-label">来週の見込み</span>
+      <span class="cu-num" data-draw="tile-forecast" data-source="forecast_total">—</span>
+      <span class="cu-sub">ドル（11/29 に減らした後の設定で）</span>
+    </div>
+  </section>
+
+  <section class="cu-sec" id="by-category">
+    <h2>何に使ったか（直近の週）</h2>
+    <p class="cu-note">棒に触れると、中身の内訳が出ます。</p>
+    <div class="cu-chart dash-skeleton" data-draw="cat-chart" data-source="cat_totals usage"></div>
+  </section>
+
+  <section class="cu-sec" id="trend">
+    <h2>週ごとの合計</h2>
+    <p class="cu-note">薄い棒は、まだ来ていない週の見込みです。</p>
+    <div class="cu-chart dash-skeleton" data-draw="trend-chart" data-source="week_totals"></div>
+  </section>
+
+  <section class="cu-sec" id="items">
+    <h2>内訳（直近の週・多い順）</h2>
+    <p class="cu-note">「実測」は実行記録をそのまま足した物、「推定」は直近1回の実測 × 回数です。</p>
+    <div class="cu-tablewrap">
+      <table class="cu-table" data-source="usage" data-row-key="key">
+        <thead>
+          <tr>
+            <th data-field="name">何</th>
+            <th data-field="category">区分</th>
+            <th data-field="model">モデル</th>
+            <th class="cu-r" data-field="runs">回／週</th>
+            <th class="cu-r" data-field="perRun">1回あたり</th>
+            <th class="cu-r" data-field="weekTotal">週合計</th>
+            <th data-field="basis">根拠</th>
+            <th data-field="note">変更</th>
+          </tr>
+        </thead>
+        <tbody data-draw="items-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <details class="cu-foot" id="notes">
+    <summary>数字の読み方と、入っていない物</summary>
+    <p>金額は、使ったトークン量を定価で計算した推定値（ドル）です。月額プラン（Max など）の請求とは別物ですが、「どこに使っているか」の比率はそのまま使えます。プランの残りは claude.ai の設定 → 使用量で見てください。</p>
+    <p>入っていない物：Claude.ai の普通のチャット、Mac のターミナルで動かした Claude Code、Cowork を手で使った分。</p>
+    <p>数字は週に1回、定期タスクが集め直して書き換えます。それまでは前の週の数字が出ています。いつの数字かは、右の「Sources」で確かめられます。</p>
+  </details>
+</div>
+
+<script>
+  const cuFmt = d3.format(',.0f');
+  const cuFmt1 = d3.format(',.1f');
+  const cuWeekLabel = (w) => {
+    const d = new Date(w + 'T00:00:00Z');
+    if (Number.isNaN(d.getTime())) return String(w);
+    const e = new Date(d.getTime() + 6 * 86400000);
+    return `${d.getUTCMonth() + 1}/${d.getUTCDate()}〜${e.getUTCMonth() + 1}/${e.getUTCDate()}`;
+  };
+  window.cuWeekLabel = cuWeekLabel;
+  window.cuFmt = cuFmt;
+  window.cuFmt1 = cuFmt1;
+
+  dash.calc('week_totals', {
+    title: '週ごとの合計',
+    description: '行の weekTotal を週ごとに足し、人が使った会話と定期タスクに分けた物',
+    inputs: ['usage'],
+    fn: (usage) => {
+      const byWeek = new Map();
+      for (const r of usage) {
+        const k = r.week;
+        if (!byWeek.has(k)) byWeek.set(k, { week: k, kind: r.kind, total: 0, human: 0, auto: 0 });
+        const w = byWeek.get(k);
+        const v = Number(r.weekTotal) || 0;
+        w.total += v;
+        if (r.category === '人が使った会話') w.human += v; else w.auto += v;
+      }
+      return [...byWeek.values()].sort((a, b) => (a.week < b.week ? -1 : 1));
+    },
+  });
+
+  dash.calc('week_latest', {
+    title: '直近の週',
+    description: '実績の行がある、いちばん新しい週の始まりの日',
+    inputs: ['week_totals'],
+    fn: (weeks) => {
+      const actual = weeks.filter((w) => w.kind !== '見込み');
+      return actual.length ? actual[actual.length - 1].week : null;
+    },
+  });
+
+  dash.calc('total_latest', {
+    title: '直近の週の合計',
+    description: '直近の週（実績）の週合計の総和',
+    inputs: ['week_totals', 'week_latest'],
+    fn: (weeks, latest) => { const w = weeks.find((x) => x.week === latest); return w ? Math.round(w.total) : null; },
+  });
+  dash.calc('human_latest', {
+    title: '直近の週・人が使った会話',
+    description: '直近の週の「人が使った会話」の合計',
+    inputs: ['week_totals', 'week_latest'],
+    fn: (weeks, latest) => { const w = weeks.find((x) => x.week === latest); return w ? Math.round(w.human) : null; },
+  });
+  dash.calc('auto_latest', {
+    title: '直近の週・定期タスク',
+    description: '直近の週の、人が使った会話以外の合計',
+    inputs: ['week_totals', 'week_latest'],
+    fn: (weeks, latest) => { const w = weeks.find((x) => x.week === latest); return w ? Math.round(w.auto) : null; },
+  });
+  dash.calc('human_share_latest', {
+    title: '人が使った会話の割合',
+    description: '直近の週の、人が使った会話 ÷ 合計（％）',
+    inputs: ['week_totals', 'week_latest'],
+    fn: (weeks, latest) => { const w = weeks.find((x) => x.week === latest); return w && w.total ? Math.round((w.human / w.total) * 100) : null; },
+  });
+  dash.calc('forecast_total', {
+    title: '来週の見込み',
+    description: 'kind が「見込み」の週の合計（いちばん新しい物）',
+    inputs: ['week_totals'],
+    fn: (weeks) => { const f = weeks.filter((w) => w.kind === '見込み'); return f.length ? Math.round(f[f.length - 1].total) : null; },
+  });
+
+  dash.calc('cat_totals', {
+    title: '区分ごとの合計（直近の週）',
+    description: '直近の週の行を区分ごとに足した物',
+    inputs: ['usage', 'week_latest'],
+    fn: (usage, latest) => {
+      const m = new Map();
+      for (const r of usage) {
+        if (r.week !== latest) continue;
+        m.set(r.category, (m.get(r.category) || 0) + (Number(r.weekTotal) || 0));
+      }
+      return [...m.entries()].map(([category, total]) => ({ category, total: Math.round(total) })).sort((a, b) => b.total - a.total);
+    },
+  });
+</script>
+
+<script>
+  const cuText = (name, source, f) => dash.draw(name, (el) => {
+    const d = dash.data(source);
+    el.textContent = d.status === 'ok' && d.data != null ? f(d.data) : '—';
+  });
+  cuText('week-label', 'week_latest', (v) => window.cuWeekLabel(v));
+  cuText('lede-total', 'total_latest', (v) => window.cuFmt(v));
+  cuText('lede-human-share', 'human_share_latest', (v) => String(v));
+  cuText('tile-total', 'total_latest', (v) => window.cuFmt(v));
+  cuText('tile-auto', 'auto_latest', (v) => window.cuFmt(v));
+  cuText('tile-human', 'human_latest', (v) => window.cuFmt(v));
+  cuText('tile-forecast', 'forecast_total', (v) => window.cuFmt(v));
+</script>
+
+<script>
+  // 区分ごとの横棒
+  dash.draw('cat-chart', (el) => {
+    const cats = dash.data('cat_totals');
+    const usage = dash.data('usage');
+    const latest = dash.data('week_latest');
+    if (cats.status === 'loading') { el.replaceChildren(); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (cats.status !== 'ok' || !Array.isArray(cats.data) || !cats.data.length) {
+      const p = document.createElement('p'); p.textContent = cats.status === 'error' ? '読み込めませんでした' : '—'; el.append(p); return;
+    }
+    const rows = cats.data;
+    const width = Math.max(280, el.clientWidth);
+    const rowH = 34, top = 8, bottom = 28;
+    const height = top + rows.length * rowH + bottom;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('role', 'img')
+      .attr('aria-label', '直近の週の使用量を区分ごとに横棒で示した図');
+    const labelW = Math.min(220, Math.max(120, width * 0.38));
+    const x = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) * 1.15]).range([labelW, width - 12]);
+    const y = d3.scaleBand().domain(rows.map((r) => r.category)).range([top, top + rows.length * rowH]).padding(0.3);
+    const grid = svg.append('g').attr('class', 'cu-grid');
+    grid.selectAll('line').data(x.ticks(4)).join('line').attr('x1', (t) => x(t)).attr('x2', (t) => x(t)).attr('y1', top).attr('y2', top + rows.length * rowH);
+    svg.append('g').attr('class', 'cu-axis').attr('transform', `translate(0,${top + rows.length * rowH})`).call(d3.axisBottom(x).ticks(4).tickSize(0).tickFormat(d3.format(',.0f')));
+    const bars = svg.append('g');
+    bars.selectAll('rect').data(rows).join('rect')
+      .attr('x', x(0)).attr('y', (r) => y(r.category)).attr('height', y.bandwidth()).attr('width', (r) => Math.max(0, x(r.total) - x(0)))
+      .attr('rx', 4).style('fill', dash.colors[0]);
+    svg.append('g').selectAll('text.cu-cat').data(rows).join('text').attr('class', 'cu-cat')
+      .attr('x', labelW - 8).attr('y', (r) => y(r.category) + y.bandwidth() / 2).attr('dy', '0.35em').attr('text-anchor', 'end')
+      .text((r) => r.category.length > 14 && width < 420 ? r.category.slice(0, 13) + '…' : r.category);
+    svg.append('g').selectAll('text.cu-val').data(rows).join('text').attr('class', 'cu-val')
+      .attr('x', (r) => x(r.total) + 6).attr('y', (r) => y(r.category) + y.bandwidth() / 2).attr('dy', '0.35em')
+      .attr('data-source', 'cat_totals').attr('data-field', 'total').attr('data-where', (r) => 'category=' + encodeURIComponent(r.category))
+      .text((r) => window.cuFmt(r.total));
+    // tooltip: 区分の中身
+    const tip = document.createElement('div'); tip.className = 'cu-tip'; tip.hidden = true; el.append(tip);
+    const items = usage.status === 'ok' && latest.status === 'ok' ? usage.data.filter((r) => r.week === latest.data) : [];
+    svg.selectAll('rect').on('pointerenter pointermove', (ev, r) => {
+      const list = items.filter((i) => i.category === r.category).sort((a, b) => b.weekTotal - a.weekTotal).slice(0, 5);
+      tip.replaceChildren();
+      const h = document.createElement('div'); h.textContent = `${r.category}：${window.cuFmt(r.total)} ドル`; tip.append(h);
+      for (const i of list) { const s = document.createElement('div'); s.className = 'cu-tip-sub'; s.textContent = `${i.name}：${window.cuFmt(i.weekTotal)}`; tip.append(s); }
+      tip.hidden = false;
+      const box = el.getBoundingClientRect();
+      const left = Math.min(ev.clientX - box.left + 12, box.width - 250);
+      tip.style.left = Math.max(0, left) + 'px';
+      tip.style.top = (ev.clientY - box.top + 12) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  // 週ごとの合計
+  dash.draw('trend-chart', (el) => {
+    const w = dash.data('week_totals');
+    if (w.status === 'loading') { el.replaceChildren(); return; }
+    el.classList.remove('dash-skeleton');
+    el.replaceChildren();
+    if (w.status !== 'ok' || !Array.isArray(w.data) || !w.data.length) {
+      const p = document.createElement('p'); p.textContent = w.status === 'error' ? '読み込めませんでした' : '—'; el.append(p); return;
+    }
+    const rows = w.data;
+    const width = Math.max(280, el.clientWidth);
+    const height = 220, top = 24, bottom = 36, left = 44, right = 12;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${width} ${height}`).attr('role', 'img')
+      .attr('aria-label', '週ごとの使用量の合計を棒で示した図。薄い棒は見込み');
+    const x = d3.scaleBand().domain(rows.map((r) => r.week)).range([left, width - right]).padding(0.35);
+    const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.total) * 1.2]).nice().range([height - bottom, top]);
+    svg.append('g').attr('class', 'cu-grid').selectAll('line').data(y.ticks(4)).join('line').attr('x1', left).attr('x2', width - right).attr('y1', (t) => y(t)).attr('y2', (t) => y(t));
+    svg.append('g').attr('class', 'cu-axis').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(d3.format(',.0f')));
+    svg.append('g').attr('class', 'cu-axis').attr('transform', `translate(0,${height - bottom})`).call(d3.axisBottom(x).tickSize(0).tickFormat((d) => window.cuWeekLabel(d)));
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (r) => x(r.week)).attr('width', x.bandwidth()).attr('y', (r) => y(r.total)).attr('height', (r) => y(0) - y(r.total)).attr('rx', 4)
+      .style('fill', (r) => (r.kind === '見込み' ? 'var(--cds-chart-muted)' : dash.colors[0]));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'cu-val').attr('text-anchor', 'middle')
+      .attr('x', (r) => x(r.week) + x.bandwidth() / 2).attr('y', (r) => y(r.total) - 6)
+      .attr('data-source', 'week_totals').attr('data-field', 'total').attr('data-where', (r) => 'week=' + encodeURIComponent(r.week))
+      .text((r) => window.cuFmt(r.total) + (r.kind === '見込み' ? '（見込み）' : ''));
+    const tip = document.createElement('div'); tip.className = 'cu-tip'; tip.hidden = true; el.append(tip);
+    svg.selectAll('rect').on('pointerenter pointermove', (ev, r) => {
+      tip.replaceChildren();
+      const lines = [`${window.cuWeekLabel(r.week)}（${r.kind}）`, `合計 ${window.cuFmt(r.total)} ドル`, `定期タスク ${window.cuFmt(r.auto)}／人の会話 ${window.cuFmt(r.human)}`];
+      lines.forEach((t, i) => { const d = document.createElement('div'); if (i) d.className = 'cu-tip-sub'; d.textContent = t; tip.append(d); });
+      tip.hidden = false;
+      const box = el.getBoundingClientRect();
+      tip.style.left = Math.max(0, Math.min(ev.clientX - box.left + 12, box.width - 250)) + 'px';
+      tip.style.top = (ev.clientY - box.top + 12) + 'px';
+    }).on('pointerleave', () => { tip.hidden = true; });
+  });
+
+  // 内訳の表
+  dash.draw('items-body', (tb) => {
+    const u = dash.data('usage');
+    const latest = dash.data('week_latest');
+    tb.replaceChildren();
+    if (u.status !== 'ok' || latest.status !== 'ok') return;
+    const rows = u.data.filter((r) => r.week === latest.data).sort((a, b) => (Number(b.weekTotal) || 0) - (Number(a.weekTotal) || 0));
+    for (const r of rows) {
+      const tr = document.createElement('tr');
+      tr.dataset.key = encodeURIComponent(r.key);
+      const cell = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; tr.append(td); return td; };
+      cell(r.name);
+      cell(r.category, 'cu-muted');
+      cell(r.model, 'cu-muted');
+      cell(window.cuFmt(r.runs), 'cu-r');
+      cell(window.cuFmt1(r.perRun), 'cu-r');
+      cell(window.cuFmt1(r.weekTotal), 'cu-r');
+      const tdB = document.createElement('td'); const pill = document.createElement('span'); pill.className = 'cu-pill' + (r.basis === '実測' ? ' cu-measured' : ''); pill.textContent = r.basis; tdB.append(pill); tr.append(tdB);
+      cell(r.note || '', 'cu-muted');
+      tb.append(tr);
+    }
+  });
+</script>
