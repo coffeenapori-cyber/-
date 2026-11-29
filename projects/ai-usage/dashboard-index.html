@@ -64,6 +64,15 @@
   .cu-pbox { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; z-index: 20; }
   .cu-pin { background: #fff; border-radius: 20px; padding: 16px; display: grid; gap: 10px; width: min(600px, 100%); box-shadow: var(--cu-shadow); }
   .cu-pin textarea { font: inherit; font-size: 13px; color: var(--cu-ink); background: #f6f8f7; border: 1px solid var(--cu-line); border-radius: 12px; padding: 10px; width: 100%; resize: vertical; line-height: 1.6; }
+  .cu-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; font-weight: 700; color: var(--cu-muted); }
+  .cu-check input { appearance: none; width: 22px; height: 22px; margin: 0; border: 2px solid #b7c6c0; border-radius: 50%; background: #fff; cursor: pointer; display: grid; place-content: center; }
+  .cu-check input:checked { background: var(--cu-accent); border-color: var(--cu-accent); }
+  .cu-check input:checked::after { content: ""; width: 6px; height: 11px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translateY(-1px); }
+  .cu-check input:focus-visible { outline: 3px solid var(--cu-accent); outline-offset: 2px; }
+  .cu-done summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--cu-muted); }
+  .cu-ideas-done { margin-top: 10px; }
+  .cu-ideas-done .cu-idea { box-shadow: none; border: 1px dashed var(--cu-line); }
+  .cu-ideas-done .cu-t { font-weight: 500; color: var(--cu-muted); text-decoration: line-through; }
   .cu-foot { color: var(--cu-muted); font-size: 13px; }
   .cu-foot summary { cursor: pointer; font-weight: 700; }
   .cu-foot p { margin: 6px 0; max-width: 62em; line-height: 1.7; }
@@ -118,8 +127,13 @@
 
   <section class="cu-sec" id="ideas">
     <h2>まだ減らせそうな所</h2>
-    <p class="cu-note">定期タスクの設定と1回あたりの実測から見た案です。「AIに頼む」を押すと頼む文がコピーされるので、Claude デスクトップアプリの新しいチャットに貼ってください（定期タスクを変える道具は、そこにあります）。合わせると、来週の見込みから <b data-draw="ideas-total" data-source="ideas_total_pct">—</b>％分ほど減らせる見込み。やるかどうかはあなたが決めてください。</p>
-    <div class="cu-ideas" data-draw="ideas-list" data-source="ideas ideas_pct"></div>
+    <p class="cu-note">定期タスクの設定と1回あたりの実測から見た案です。「AIに頼む」を押すと頼む文がコピーされるので、Claude デスクトップアプリの新しいチャットに貼ってください（定期タスクを変える道具は、そこにあります）。残っている案を全部やると、来週の見込みから <b data-draw="ideas-total" data-source="ideas_total_pct">—</b>％分ほど減らせる見込み。やった案は「完了」を押すと下にしまわれます。やるかどうかはあなたが決めてください。</p>
+    <p class="cu-note" id="ideas-unsaved" hidden>完了の印を保存できませんでした。少し待ってからもう一度押してください。</p>
+    <div class="cu-ideas" data-draw="ideas-list" data-source="ideas ideas_pct ideas_done"></div>
+    <details class="cu-done" id="ideas-done">
+      <summary>完了にした案（<b data-draw="ideas-done-count">—</b>）</summary>
+      <div class="cu-ideas cu-ideas-done" data-draw="ideas-done-list" data-source="ideas ideas_done"></div>
+    </details>
   </section>
 
   <section class="cu-sec" id="forecast">
@@ -284,8 +298,8 @@
 
   dash.calc('ideas_pct', { title: '案ごとの減る見込み（プランの％）', description: '案の saving（ドル） × （1ドル＝何％）', inputs: ['ideas', 'pct_per_dollar'],
     fn: (ideas, k) => ideas.map((r) => ({ key: r.key, pct: k == null ? null : Math.round((Number(r.saving) || 0) * k * 10) / 10, nowPct: k == null ? null : Math.round((Number(r.nowWeek) || 0) * k * 10) / 10, afterPct: k == null ? null : Math.round((Number(r.afterWeek) || 0) * k * 10) / 10 })) });
-  dash.calc('ideas_total_pct', { title: '案を全部やった時に減る％', description: 'ideas_pct の pct の合計', inputs: ['ideas_pct'],
-    fn: (rows) => rows.length && rows[0].pct != null ? Math.round(rows.reduce((s, r) => s + (r.pct || 0), 0) * 10) / 10 : null });
+  dash.calc('ideas_total_pct', { title: '残っている案を全部やった時に減る％', description: 'ideas_pct の pct の合計（完了にした案を除く）', inputs: ['ideas_pct', 'ideas_done'],
+    fn: (rows, done) => { const d = new Set((done || []).filter((x) => x.done).map((x) => x.id)); const rest = rows.filter((r) => !d.has(String(r.key))); return rest.length && rest[0].pct != null ? Math.round(rest.reduce((s, r) => s + (r.pct || 0), 0) * 10) / 10 : (rest.length ? null : 0); } });
 </script>
 
 <script>
@@ -373,39 +387,67 @@
     }).on('pointerleave', () => { tip.hidden = true; });
   });
 
+  const cuDoneSet = () => { const d = dash.data('ideas_done'); return new Set(d.status === 'ok' && Array.isArray(d.data) ? d.data.filter((x) => x && x.done).map((x) => String(x.id)) : []); };
+  const cuSaveDone = async (key, done) => {
+    let saved = true;
+    try {
+      const [db, user] = await Promise.all([claude.use('db'), claude.use('user')]);
+      if (!db || !user) throw new Error('no db');
+      const ref = db.doc(`data/users/${await user.id()}/ideas/done/${key}`);
+      if (done) await ref.set({ done: true, at: new Date().toISOString() }); else await ref.delete();
+    } catch (e) { saved = false; }
+    document.querySelectorAll('#ideas-unsaved').forEach((p) => { p.hidden = saved; });
+  };
+  const cuIdeaCard = (r, i, p, done) => {
+    const card = document.createElement('div'); card.className = 'cu-idea';
+    const n = document.createElement('span'); n.className = 'cu-n'; n.textContent = String(i + 1);
+    const t = document.createElement('div'); t.className = 'cu-t'; t.textContent = r.idea;
+    const s = document.createElement('div'); s.className = 'cu-s';
+    const big = document.createElement('span'); big.textContent = p && p.pct != null ? `−${window.cuFmtPct(p.pct)}％` : `−${window.cuFmt(r.saving)} ドル`;
+    big.setAttribute('data-source', p && p.pct != null ? 'ideas_pct' : 'ideas'); big.setAttribute('data-field', p && p.pct != null ? 'pct' : 'saving'); big.setAttribute('data-where', 'key=' + encodeURIComponent(r.key));
+    const sm = document.createElement('small'); sm.textContent = p && p.pct != null ? `週 ${window.cuFmtPct(p.nowPct)}％ → ${window.cuFmtPct(p.afterPct)}％` : `週 ${window.cuFmt(r.nowWeek)} → ${window.cuFmt(r.afterWeek)} ドル`;
+    s.append(big, sm);
+    const h = document.createElement('div'); h.className = 'cu-h'; h.textContent = `${r.target}。${r.how}`;
+    card.append(n, t, s, h);
+    const act = document.createElement('div'); act.className = 'cu-act';
+    if (!done && r.prompt) {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cu-btn cu-btn-ai'; b.textContent = 'AIに頼む（文をコピー）';
+      const ok = document.createElement('span'); ok.className = 'cu-copied'; ok.hidden = true; ok.textContent = 'コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。';
+      b.onclick = async () => {
+        const text = String(r.prompt); let copied = false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) { copied = false; }
+        if (copied) { ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 6000); }
+        else { const box = document.getElementById('pbox'); const ta = document.getElementById('ptext'); if (box && ta) { ta.value = text; box.hidden = false; ta.focus(); ta.select(); } }
+      };
+      act.append(b, ok);
+    }
+    const lab = document.createElement('label'); lab.className = 'cu-check';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.id = 'idea-done-' + String(r.key).replace(/[^A-Za-z0-9_-]/g, ''); cb.checked = done;
+    const txt = document.createElement('span'); txt.textContent = done ? '完了（押すと戻す）' : '完了';
+    cb.onchange = () => { cb.disabled = true; cuSaveDone(String(r.key), cb.checked); };
+    lab.append(cb, txt); act.append(lab);
+    card.append(act);
+    return card;
+  };
   dash.draw('ideas-list', (el) => {
     const ideas = dash.data('ideas'); const ip = dash.data('ideas_pct');
     el.replaceChildren();
     if (ideas.status !== 'ok') { if (ideas.status === 'error') { const p = document.createElement('p'); p.textContent = '読み込めませんでした'; el.append(p); } return; }
     const pctOf = new Map(ip.status === 'ok' ? ip.data.map((p) => [p.key, p]) : []);
-    const rows = [...ideas.data].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0));
-    rows.forEach((r, i) => {
-      const card = document.createElement('div'); card.className = 'cu-idea';
-      const n = document.createElement('span'); n.className = 'cu-n'; n.textContent = String(i + 1);
-      const t = document.createElement('div'); t.className = 'cu-t'; t.textContent = r.idea;
-      const s = document.createElement('div'); s.className = 'cu-s';
-      const p = pctOf.get(r.key);
-      const big = document.createElement('span'); big.textContent = p && p.pct != null ? `−${window.cuFmtPct(p.pct)}％` : `−${window.cuFmt(r.saving)} ドル`;
-      big.setAttribute('data-source', p && p.pct != null ? 'ideas_pct' : 'ideas'); big.setAttribute('data-field', p && p.pct != null ? 'pct' : 'saving'); big.setAttribute('data-where', 'key=' + encodeURIComponent(r.key));
-      const sm = document.createElement('small'); sm.textContent = p && p.pct != null ? `週 ${window.cuFmtPct(p.nowPct)}％ → ${window.cuFmtPct(p.afterPct)}％` : `週 ${window.cuFmt(r.nowWeek)} → ${window.cuFmt(r.afterWeek)} ドル`;
-      s.append(big, sm);
-      const h = document.createElement('div'); h.className = 'cu-h'; h.textContent = `${r.target}。${r.how}`;
-      card.append(n, t, s, h);
-      if (r.prompt) {
-        const act = document.createElement('div'); act.className = 'cu-act';
-        const b = document.createElement('button'); b.type = 'button'; b.className = 'cu-btn cu-btn-ai'; b.textContent = 'AIに頼む（文をコピー）';
-        const ok = document.createElement('span'); ok.className = 'cu-copied'; ok.hidden = true; ok.textContent = 'コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。';
-        b.onclick = async () => {
-          const text = String(r.prompt);
-          let done = false;
-          try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); done = true; } } catch (e) { done = false; }
-          if (done) { ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 6000); }
-          else { const box = document.getElementById('pbox'); const ta = document.getElementById('ptext'); if (box && ta) { ta.value = text; box.hidden = false; ta.focus(); ta.select(); } }
-        };
-        act.append(b, ok); card.append(act);
-      }
-      el.append(card);
-    });
+    const doneSet = cuDoneSet();
+    const rows = [...ideas.data].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).filter((r) => !doneSet.has(String(r.key)));
+    if (!rows.length) { const p = document.createElement('p'); p.className = 'cu-note'; p.textContent = '残っている案はありません。'; el.append(p); return; }
+    rows.forEach((r, i) => el.append(cuIdeaCard(r, i, pctOf.get(r.key), false)));
+  });
+  dash.draw('ideas-done-count', (el) => { const ideas = dash.data('ideas'); const d = cuDoneSet(); el.textContent = ideas.status === 'ok' ? String(ideas.data.filter((r) => d.has(String(r.key))).length) : '—'; });
+  dash.draw('ideas-done-list', (el) => {
+    const ideas = dash.data('ideas'); const ip = dash.data('ideas_pct');
+    el.replaceChildren();
+    if (ideas.status !== 'ok') return;
+    const pctOf = new Map(ip.status === 'ok' ? ip.data.map((p) => [p.key, p]) : []);
+    const doneSet = cuDoneSet();
+    const rows = [...ideas.data].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).filter((r) => doneSet.has(String(r.key)));
+    rows.forEach((r, i) => el.append(cuIdeaCard(r, i, pctOf.get(r.key), true)));
   });
 
   const cuRowsTable = (name, pick, filter) => dash.draw(name, (tb) => {
