@@ -80,6 +80,7 @@
   .cu-tab:focus-visible { outline: 3px solid var(--cu-sel); outline-offset: 2px; }
   .cu-panel { display: grid; gap: 12px; }
   .cu-act-all { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .cu-copied-light { color: #fff; font-size: 12px; font-weight: 700; }
   .cu-foot { color: var(--cu-muted); font-size: 13px; }
   .cu-foot summary { cursor: pointer; font-weight: 700; }
   .cu-foot p { margin: 6px 0; max-width: 62em; line-height: 1.7; }
@@ -93,7 +94,8 @@
     <div class="cu-row">
       <span>数字を集めた日時：<b data-draw="updated-at">—</b></span>
       <span data-draw="refresh-state">—</span>
-      <button class="cu-btn" id="refresh-btn" type="button">今すぐ集め直す</button>
+      <button class="cu-btn" id="refresh-btn" type="button">集め直しを頼む（文をコピー）</button>
+      <span class="cu-copied cu-copied-light" id="refresh-copied" hidden>コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。数分で数字が入れ替わります。</span>
     </div>
   </header>
 
@@ -228,7 +230,7 @@
     <p>「プランの％」は、あなたが claude.ai の使用量ページで読んだ値（11/29 時点で今週 73％）と、同じ週の定価換算の合計から、「定価換算 1 ドル分 ＝ プランの何％」を割り出して、ほかの行に当てはめた物です。使用量の枠は7日間で動くので、目安です。</p>
     <p>トークンの大半は「読み」です。定期タスクが毎回、道具の説明や前の会話を読み直す分で、1回あたり 10〜400 万トークンになります。出力（AIが書いた文）はその 1 ％以下です。</p>
     <p>入っていない物：Claude.ai の普通のチャット、Mac のターミナルで動かした Claude Code、Cowork を手で使った分。</p>
-    <p>数字は、このページを開いた時に、前回集めてから6時間以上たっていれば自動で集め直します（Claude が数分かけて集め、ファイルを書き換えます。終わったら開き直すと新しい数字になります）。「今すぐ集め直す」で手でも頼めます。1回の集め直しは定価換算で 3〜8 ドル分（プランの 0.3〜0.6％）かかります。</p>
+    <p>数字を最新にするには、上の「集め直しを頼む（文をコピー）」を押して、Claude デスクトップアプリの新しいチャットに貼ってください（または Claude に「使用量を更新して」と言う）。Claude が数分かけて集め、ファイルを書き換えます。終わったら開き直すと新しい数字になります。1回の集め直しは定価換算で 3〜8 ドル分（プランの 0.3〜0.6％）かかります。このページから直接は呼べません（この画面には Claude Code の連携が出ないため）。</p>
   </details>
 </div>
 
@@ -531,45 +533,21 @@
   dash.draw('updated-at', { mount: (el) => { window.cuUpdatedEl = el; el.textContent = '—'; return {}; }, update: () => {}, unmount: () => { window.cuUpdatedEl = null; } });
   (async () => {
     const TRIGGER_ID = 'trig_0173HS5dswNiRdqn1LxfebEP';
-    const STALE_MS = 6 * 3600 * 1000;
-    const DEBOUNCE_MS = 15 * 60 * 1000;
     const say = (t) => { if (window.cuRefreshEl) window.cuRefreshEl.textContent = t; };
     const fmtJst = (iso) => { const d = new Date(iso); if (Number.isNaN(d.getTime())) return '不明'; return new Intl.DateTimeFormat('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(d); };
     let updatedAt = null;
     try { const db = await claude.use('db'); if (db) { const snap = await db.doc('datasets/usage').get(); const d = snap && snap.exists ? snap.data() : null; updatedAt = d && d.updated && d.updated.at ? String(d.updated.at) : null; } } catch (e) { updatedAt = null; }
     if (window.cuUpdatedEl) window.cuUpdatedEl.textContent = updatedAt ? fmtJst(updatedAt) : '不明';
-    const btn = document.getElementById('refresh-btn');
-    const mcp = await claude.use('mcp');
-    if (!mcp) { say('この画面からは集め直せません。Claude に「使用量を更新して」と言ってください。'); if (btn) btn.disabled = true; return; }
-    let lastAsk = 0; try { lastAsk = Number(localStorage.getItem('cu-last-refresh-ask') || 0); } catch (e) { lastAsk = 0; }
-    const findServer = async () => {
-      let servers = [];
-      try { const r = await mcp.listTools(); servers = (r && r.servers) || []; } catch (e) { servers = []; }
-      const named = servers.filter((s) => s && typeof s.server === 'string');
-      const hit = named.find((s) => /claude[\s_-]*code/i.test(s.server) && (!s.tools || !s.tools.length || s.tools.some((t) => t && t.name === 'fire_trigger')))
-        || named.find((s) => /claude[\s_-]*code/i.test(s.server));
-      return { name: hit ? hit.server : 'Claude Code Remote', found: !!hit, all: named.map((s) => s.server) };
-    };
-    const fire = async (why) => {
-      if (Date.now() - lastAsk < DEBOUNCE_MS) { say('少し前に集め直しを頼んであります。数分後に開き直してください。'); return; }
-      say('集め直しを頼んでいます…'); if (btn) btn.disabled = true;
-      const srv = await findServer();
-      try {
-        await mcp.callTool(srv.name, 'fire_trigger', { trigger_id: TRIGGER_ID, text: why });
-        lastAsk = Date.now(); try { localStorage.setItem('cu-last-refresh-ask', String(lastAsk)); } catch (e) {}
-        say('集め直しを頼みました。Claude が数分かけて集めます。終わったら開き直すと新しい数字になります。');
-      } catch (e) {
-        const code = e && e.code;
-        const list = srv.all.length ? `この画面から見える連携：${srv.all.join('・')}。` : 'この画面から見える連携はありません。';
-        if (code === 'not_in_manifest' || code === 'approval_required' || code === 'consent_required') say('この画面からの集め直しが許可されていません。許可するか、Claude に「使用量を更新して」と言ってください。');
-        else if (code === 'server_not_connected' || code === 'needs_reauth' || code === 'selection_required' || code === 'server_not_found') say(`Claude Code の連携（${srv.name}）につながりませんでした（${code}）。${list} Claude に「使用量を更新して」と言ってください。`);
-        else if (code === 'blocked_by_policy') say('組織の設定で、この画面からの呼び出しは止められています。Claude に「使用量を更新して」と言ってください。');
-        else say(`集め直しを頼めませんでした（${code || '不明'}）。${list} Claude に「使用量を更新して」と言ってください。`);
-      } finally { if (btn) btn.disabled = false; }
-    };
-    if (btn) btn.onclick = () => fire('ダッシュボードの「今すぐ集め直す」から');
     const age = updatedAt ? Date.now() - Date.parse(updatedAt) : Infinity;
-    if (age > STALE_MS) { await fire('ダッシュボードを開いた時の自動の集め直し'); }
-    else { say(`前回から約 ${Math.max(1, Math.round(age / 3600000))} 時間なので、そのまま出しています（6時間を過ぎると、開いた時に集め直します）。`); }
+    say(Number.isFinite(age) ? `前回から約 ${Math.max(1, Math.round(age / 3600000))} 時間。` : '');
+    const text = `Claude Code Remote のコネクタの道具 fire_trigger で、定期タスク trig_0173HS5dswNiRdqn1LxfebEP（Claude 使用量の集計。ダッシュボード https://claude.ai/artifact/CvLvUZqWLt14WkQAjRFqmV のデータを集め直す物）を1回だけ動かしてください。text は「ダッシュボードから頼まれた集め直し」。質問はせず、呼べたかどうかを1行で報告してください。ほかの定期タスクは触らないこと。`;
+    const btn = document.getElementById('refresh-btn');
+    const ok = document.getElementById('refresh-copied');
+    if (btn) btn.onclick = async () => {
+      let copied = false;
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) { copied = false; }
+      if (copied) { if (ok) { ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 8000); } }
+      else { const box = document.getElementById('pbox'); const ta = document.getElementById('ptext'); if (box && ta) { ta.value = text; box.hidden = false; ta.focus(); ta.select(); } }
+    };
   })();
 </script>
