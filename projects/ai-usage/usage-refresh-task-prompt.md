@@ -1,12 +1,9 @@
-# Claude 使用量の週次集計（定期タスクの本文）
+# Claude 使用量の集計タスク（ダッシュボードを開いた時に呼ばれる）
 
 ダッシュボード：https://claude.ai/artifact/CvLvUZqWLt14WkQAjRFqmV
-作る場所：クラウドの Claude Code（この作業場を開いた会話）から create_trigger で作る。会話を読む道具（list_sessions・list_events・get_session）はクラウドの Claude Code にしか無いので、デスクトップアプリの普通のチャットでは作れない。
-- 名前：Claude 使用量の週次集計（ダッシュボードを更新）
-- 予定：毎週月曜 5:37（日本時間）
-- 毎回新しい会話で動く（create_new_session_on_fire: true）
-- 通知：なし
-- 1回の費用の見込み：3〜8 ドル（定期タスクの一覧を全部読むため）
+仕組み：ページを開くと、前回集めてから6時間以上たっていれば、ページが Claude Code Remote の fire_trigger でこのタスク（trig_0173HS5dswNiRdqn1LxfebEP）を呼ぶ。「今すぐ集め直す」ボタンでも呼べる。タスク自身の予定は無い（cron は 2/29 4:00 で、実質動かない）。
+作った場所：クラウドの Claude Code（この作業場を開いた会話）。会話の記録を読む道具（list_sessions・list_events・get_session）はここにしか無い。
+1回の費用の見込み：3〜8 ドル分（定価換算）。
 
 ---
 

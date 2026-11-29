@@ -6,7 +6,7 @@
 - `YYYY-MM-DD_DD.md` … その週の集計の読み物（取り方の手順も最後にある）
 - `usage-YYYY-MM-DD.json` … ダッシュボードに入れたデータの写し（週の始まりの日）
 - `dashboard-index.html` … ダッシュボードのページの写し（正本はダッシュボードの中）
-- `weekly-aggregation-prompt.md` … 週1回の集計をする定期タスクの本文と作り方
+- `usage-refresh-task-prompt.md` … ページを開いた時に呼ばれる集計タスクの本文と仕組み
 - `father-line-watcher-prompt.md` … 父LINEの見張り（Haiku）の本文と作り方
 
 進み具合・決めたことは Addness のタスク（親：【定常】自動で回る仕事）に書く。
