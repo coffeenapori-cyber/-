@@ -56,6 +56,14 @@
   .cu-idea .cu-h { grid-column: 2; font-size: 13px; color: var(--cu-muted); line-height: 1.6; }
   .cu-idea .cu-s { text-align: right; white-space: nowrap; font-weight: 900; color: var(--cu-accent); font-size: 18px; }
   .cu-idea .cu-s small { display: block; font-size: 12px; font-weight: 700; color: var(--cu-muted); }
+  .cu-idea .cu-act { grid-column: 2; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+  .cu-btn.cu-btn-ai { background: var(--cu-sel); color: #fff; min-height: 32px; padding: 4px 14px; font-size: 13px; }
+  .cu-btn.cu-btn-ai:focus-visible { outline-color: var(--cu-sel); }
+  .cu-btn.cu-btn-dark { background: var(--cu-ink); color: #fff; }
+  .cu-idea .cu-copied { font-size: 12px; color: var(--cu-accent); font-weight: 700; }
+  .cu-pbox { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; padding: 16px; z-index: 20; }
+  .cu-pin { background: #fff; border-radius: 20px; padding: 16px; display: grid; gap: 10px; width: min(600px, 100%); box-shadow: var(--cu-shadow); }
+  .cu-pin textarea { font: inherit; font-size: 13px; color: var(--cu-ink); background: #f6f8f7; border: 1px solid var(--cu-line); border-radius: 12px; padding: 10px; width: 100%; resize: vertical; line-height: 1.6; }
   .cu-foot { color: var(--cu-muted); font-size: 13px; }
   .cu-foot summary { cursor: pointer; font-weight: 700; }
   .cu-foot p { margin: 6px 0; max-width: 62em; line-height: 1.7; }
@@ -110,7 +118,7 @@
 
   <section class="cu-sec" id="ideas">
     <h2>まだ減らせそうな所</h2>
-    <p class="cu-note">定期タスクの設定と1回あたりの実測から見た案です。合わせると、来週の見込みから <b data-draw="ideas-total" data-source="ideas_total_pct">—</b>％分ほど減らせる見込み。やるかどうかはあなたが決めてください。</p>
+    <p class="cu-note">定期タスクの設定と1回あたりの実測から見た案です。「AIに頼む」を押すと頼む文がコピーされるので、Claude デスクトップアプリの新しいチャットに貼ってください（定期タスクを変える道具は、そこにあります）。合わせると、来週の見込みから <b data-draw="ideas-total" data-source="ideas_total_pct">—</b>％分ほど減らせる見込み。やるかどうかはあなたが決めてください。</p>
     <div class="cu-ideas" data-draw="ideas-list" data-source="ideas ideas_pct"></div>
   </section>
 
@@ -133,8 +141,8 @@
     </div>
   </section>
 
-  <section class="cu-sec" id="items">
-    <h2>内訳（多い順）</h2>
+  <section class="cu-sec" id="items-auto">
+    <h2>定期タスクの内訳（多い順）</h2>
     <p class="cu-note">「実測」は実行記録をそのまま足した物、「推定」は直近1回の実測 × 回数。トークンは読み（キャッシュから読み直し）・書き・出力の合計です。</p>
     <div class="cu-card cu-tablewrap">
       <table class="cu-table" data-source="usage" data-row-key="key">
@@ -152,10 +160,40 @@
             <th data-field="note">変更</th>
           </tr>
         </thead>
-        <tbody data-draw="items-body"></tbody>
+        <tbody data-draw="items-auto-body"></tbody>
       </table>
     </div>
   </section>
+
+  <section class="cu-sec" id="items-human">
+    <h2>会話の内訳（あなたが手で使った分）</h2>
+    <p class="cu-note">1行が1つの会話。回は、その週に返事をもらった回数です。</p>
+    <div class="cu-card cu-tablewrap">
+      <table class="cu-table" data-source="usage" data-row-key="key">
+        <thead>
+          <tr>
+            <th data-field="name">会話</th>
+            <th data-field="model">モデル</th>
+            <th class="cu-r" data-field="runs">回</th>
+            <th class="cu-r" data-field="tokensTotal">トークン</th>
+            <th class="cu-r" data-field="tokensOut">うち出力</th>
+            <th class="cu-r" data-source="usage_pct" data-field="pct">プランの％</th>
+            <th class="cu-r" data-field="weekTotal">ドル</th>
+            <th data-field="basis">根拠</th>
+          </tr>
+        </thead>
+        <tbody data-draw="items-human-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="cu-pbox" id="pbox" hidden>
+    <div class="cu-pin">
+      <p class="cu-note">自動でコピーできませんでした。下の文を全部選んでコピーし、Claude デスクトップアプリの新しいチャットに貼ってください。</p>
+      <textarea id="ptext" readonly rows="12" aria-label="AIに頼む文"></textarea>
+      <button class="cu-btn cu-btn-dark" id="pclose" type="button">閉じる</button>
+    </div>
+  </div>
 
   <details class="cu-foot" id="notes">
     <summary>数字の読み方と、入っていない物</summary>
@@ -352,36 +390,56 @@
       const sm = document.createElement('small'); sm.textContent = p && p.pct != null ? `週 ${window.cuFmtPct(p.nowPct)}％ → ${window.cuFmtPct(p.afterPct)}％` : `週 ${window.cuFmt(r.nowWeek)} → ${window.cuFmt(r.afterWeek)} ドル`;
       s.append(big, sm);
       const h = document.createElement('div'); h.className = 'cu-h'; h.textContent = `${r.target}。${r.how}`;
-      card.append(n, t, s, h); el.append(card);
+      card.append(n, t, s, h);
+      if (r.prompt) {
+        const act = document.createElement('div'); act.className = 'cu-act';
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'cu-btn cu-btn-ai'; b.textContent = 'AIに頼む（文をコピー）';
+        const ok = document.createElement('span'); ok.className = 'cu-copied'; ok.hidden = true; ok.textContent = 'コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。';
+        b.onclick = async () => {
+          const text = String(r.prompt);
+          let done = false;
+          try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); done = true; } } catch (e) { done = false; }
+          if (done) { ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 6000); }
+          else { const box = document.getElementById('pbox'); const ta = document.getElementById('ptext'); if (box && ta) { ta.value = text; box.hidden = false; ta.focus(); ta.select(); } }
+        };
+        act.append(b, ok); card.append(act);
+      }
+      el.append(card);
     });
   });
 
-  const cuRowsTable = (name, pick) => dash.draw(name, (tb) => {
+  const cuRowsTable = (name, pick, filter) => dash.draw(name, (tb) => {
     const u = dash.data('usage'); const wk = dash.data(pick); const up = dash.data('usage_pct');
     tb.replaceChildren();
     if (u.status !== 'ok' || wk.status !== 'ok' || !wk.data) return;
     const pctOf = new Map(up.status === 'ok' ? up.data.map((p) => [p.key, p.pct]) : []);
-    const rows = u.data.filter((r) => r.week === wk.data).sort((a, b) => (Number(b.weekTotal) || 0) - (Number(a.weekTotal) || 0));
-    const full = name === 'items-body';
+    const rows = u.data.filter((r) => r.week === wk.data && (!filter || filter(r))).sort((a, b) => (Number(b.weekTotal) || 0) - (Number(a.weekTotal) || 0));
+    const full = name === 'items-auto-body'; const human = name === 'items-human-body';
     for (const r of rows) {
       const tr = document.createElement('tr'); tr.dataset.key = encodeURIComponent(r.key);
       const cell = (txt, cls) => { const td = document.createElement('td'); if (cls) td.className = cls; td.textContent = txt; tr.append(td); return td; };
       cell(r.name, 'cu-strong');
-      if (full) { cell(r.category, 'cu-muted'); cell(r.model, 'cu-muted'); }
+      if (full) cell(r.category, 'cu-muted');
+      if (full || human) cell(r.model, 'cu-muted');
       cell(window.cuFmt(r.runs), 'cu-r');
       cell(window.cuFmtTok(r.tokensTotal), 'cu-r');
-      if (full) cell(window.cuFmtTok(r.tokensOut), 'cu-r');
+      if (full || human) cell(window.cuFmtTok(r.tokensOut), 'cu-r');
       const p = pctOf.get(r.key); cell(p != null ? window.cuFmtPct(p) + '％' : '—', 'cu-r');
       cell(window.cuFmt1(r.weekTotal), 'cu-r');
-      if (full) {
+      if (full || human) {
         const tdB = document.createElement('td'); const pill = document.createElement('span'); pill.className = 'cu-pill' + (r.basis === '実測' ? ' cu-measured' : ''); pill.textContent = r.basis; tdB.append(pill); tr.append(tdB);
+      }
+      if (full) {
         const tdN = document.createElement('td'); tdN.className = 'cu-muted'; if (r.note) { const np = document.createElement('span'); np.className = 'cu-pill' + (/止めた/.test(r.note) ? ' cu-stop' : ''); np.textContent = r.note; tdN.append(np); } tr.append(tdN);
       }
       tb.append(tr);
     }
   });
-  cuRowsTable('items-body', 'week_latest');
+  const cuIsHuman = (r) => r.category === '人が使った会話';
+  cuRowsTable('items-auto-body', 'week_latest', (r) => !cuIsHuman(r));
+  cuRowsTable('items-human-body', 'week_latest', cuIsHuman);
   cuRowsTable('forecast-body', 'week_forecast');
+  (() => { const c = document.getElementById('pclose'); const box = document.getElementById('pbox'); if (c && box) c.onclick = () => { box.hidden = true; }; })();
 </script>
 
 <script>
