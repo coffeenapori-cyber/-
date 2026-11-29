@@ -79,6 +79,7 @@
   .cu-tab[aria-pressed="true"] { background: var(--cu-sel); color: #fff; }
   .cu-tab:focus-visible { outline: 3px solid var(--cu-sel); outline-offset: 2px; }
   .cu-panel { display: grid; gap: 12px; }
+  .cu-act-all { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   .cu-foot { color: var(--cu-muted); font-size: 13px; }
   .cu-foot summary { cursor: pointer; font-weight: 700; }
   .cu-foot p { margin: 6px 0; max-width: 62em; line-height: 1.7; }
@@ -134,6 +135,10 @@
   <section class="cu-sec" id="ideas">
     <h2>まだ減らせそうな所</h2>
     <p class="cu-note">定期タスクの設定と1回あたりの実測から見た案です。「AIに頼む」を押すと頼む文がコピーされるので、Claude デスクトップアプリの新しいチャットに貼ってください（定期タスクを変える道具は、そこにあります）。残っている案を全部やると、来週の見込みから <b data-draw="ideas-total" data-source="ideas_total_pct">—</b>％分ほど減らせる見込み。やった案は「完了」を押すと下にしまわれます。やるかどうかはあなたが決めてください。</p>
+    <div class="cu-act cu-act-all">
+      <button class="cu-btn cu-btn-ai" id="ideas-all-btn" type="button">すべて実行（残っている案の文をまとめてコピー）</button>
+      <span class="cu-copied" id="ideas-all-copied" hidden>コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。</span>
+    </div>
     <p class="cu-note" id="ideas-unsaved" hidden>完了の印を保存できませんでした。少し待ってからもう一度押してください。</p>
     <div class="cu-ideas" data-draw="ideas-list" data-source="ideas ideas_pct ideas_done"></div>
     <details class="cu-done" id="ideas-done">
@@ -445,6 +450,19 @@
     const pctOf = new Map(ip.status === 'ok' ? ip.data.map((p) => [p.key, p]) : []);
     const doneSet = cuDoneSet();
     const rows = [...ideas.data].sort((a, b) => (Number(a.order) || 0) - (Number(b.order) || 0)).filter((r) => !doneSet.has(String(r.key)));
+    const withPrompt = rows.filter((r) => r.prompt);
+    document.querySelectorAll('#ideas-all-btn').forEach((b) => {
+      b.disabled = !withPrompt.length;
+      b.onclick = async () => {
+        const parts = withPrompt.map((r, i) => `■ ${i + 1}. ${r.idea}\n${String(r.prompt).trim()}`);
+        const text = `次の ${withPrompt.length} 件を、上から順に1件ずつ進めてください。1件ごとに、やったこと・変えた物の id と名前・できなかった事を2〜3行で報告し、全部終わったら最後に表でまとめてください。「私に見せてから」と書いてある物は、見せて OK を待ってから進めてください。それ以外は質問せずに進めて構いません。\n\n` + parts.join('\n\n');
+        let copied = false;
+        try { if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); copied = true; } } catch (e) { copied = false; }
+        const ok = document.getElementById('ideas-all-copied');
+        if (copied) { if (ok) { ok.hidden = false; setTimeout(() => { ok.hidden = true; }, 6000); } }
+        else { const box = document.getElementById('pbox'); const ta = document.getElementById('ptext'); if (box && ta) { ta.value = text; box.hidden = false; ta.focus(); ta.select(); } }
+      };
+    });
     if (!rows.length) { const p = document.createElement('p'); p.className = 'cu-note'; p.textContent = '残っている案はありません。'; el.append(p); return; }
     rows.forEach((r, i) => el.append(cuIdeaCard(r, i, pctOf.get(r.key), false)));
   });
