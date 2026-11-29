@@ -24,3 +24,4 @@
 - [confirm-readers-before-automating-output](confirm-readers-before-automating-output.md) — 自動で文章や通知を出す仕組みは、本人が読んでいるかを確かめてから作る・続ける
 - [triggers-from-cloud-have-no-tools](triggers-from-cloud-have-no-tools.md) — クラウドの Claude Code から作った定期タスクには連携の道具が付かない。作ったら1回動かして結果を見る
 - [verify-with-evidence](verify-with-evidence.md) — 「できました」は、終了コード・件数・画面などの実物で確かめてから言う
+- [scheduled-work-in-fresh-conversations](scheduled-work-in-fresh-conversations.md) — 定期の仕事は毎回新しい会話でやる。使い回す会話は「新しい会話に頼むだけ」にして、数行しか足さない
