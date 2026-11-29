@@ -5,6 +5,8 @@
 中にあるもの：
 - `YYYY-MM-DD_DD.md` … その週の集計の読み物（取り方の手順も最後にある）
 - `usage-YYYY-MM-DD.json` … ダッシュボードに入れたデータの写し（週の始まりの日）
+- `plan.json` … 本人が使用量ページで読んだプランの％（％への換算に使う）
+- `ideas.json` … まだ減らせそうな所（案）
 - `dashboard-index.html` … ダッシュボードのページの写し（正本はダッシュボードの中）
 - `usage-refresh-task-prompt.md` … ページを開いた時に呼ばれる集計タスクの本文と仕組み
 - `father-line-watcher-prompt.md` … 父LINEの見張り（Haiku）の本文と作り方

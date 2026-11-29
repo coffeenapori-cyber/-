@@ -11,7 +11,11 @@
    "perRun": 2.5,
    "weekTotal": 160,
    "basis": "推定",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 191222640,
+   "tokensWrite": 11538912,
+   "tokensOut": 526344,
+   "tokensTotal": 203287896
   },
   {
    "key": "2026-11-23|プロジェクト内の棚卸し",
@@ -24,7 +28,11 @@
    "perRun": 5.3,
    "weekTotal": 158,
    "basis": "推定",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 105560000,
+   "tokensWrite": 20370000,
+   "tokensOut": 63000,
+   "tokensTotal": 125993000
   },
   {
    "key": "2026-11-23|毎朝の段取り（日誌に書く）",
@@ -37,7 +45,11 @@
    "perRun": 17.9,
    "weekTotal": 125.6,
    "basis": "実測",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 28760000,
+   "tokensWrite": 5786000,
+   "tokensOut": 30000,
+   "tokensTotal": 34576000
   },
   {
    "key": "2026-11-23|父LINEの確認（8〜23時 毎時）",
@@ -50,7 +62,11 @@
    "perRun": 0.66,
    "weekTotal": 74,
    "basis": "推定",
-   "note": "11/29 から Haiku の見張り方式に"
+   "note": "11/29 から Haiku の見張り方式に",
+   "tokensRead": 74573968,
+   "tokensWrite": 7133616,
+   "tokensOut": 106624,
+   "tokensTotal": 81814208
   },
   {
    "key": "2026-11-23|SEEDカルテを処理してメモに送る（毎時）",
@@ -63,7 +79,11 @@
    "perRun": 0.5,
    "weekTotal": 84,
    "basis": "推定",
-   "note": "11/29 から 10〜23時だけ"
+   "note": "11/29 から 10〜23時だけ",
+   "tokensRead": 84000000,
+   "tokensWrite": 8064000,
+   "tokensOut": 117600,
+   "tokensTotal": 92181600
   },
   {
    "key": "2026-11-23|SEED生のLINE質問を返信タスクにする（毎時）",
@@ -76,7 +96,11 @@
    "perRun": 0.5,
    "weekTotal": 84,
    "basis": "推定",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 84000000,
+   "tokensWrite": 8064000,
+   "tokensOut": 117600,
+   "tokensTotal": 92181600
   },
   {
    "key": "2026-11-23|レッスン後の次回予約をLINEから登録（毎時）",
@@ -89,7 +113,11 @@
    "perRun": 0.31,
    "weekTotal": 30,
    "basis": "推定",
-   "note": "11/29 から 1日1回"
+   "note": "11/29 から 1日1回",
+   "tokensRead": 26155122,
+   "tokensWrite": 2995370,
+   "tokensOut": 61348,
+   "tokensTotal": 29211840
   },
   {
    "key": "2026-11-23|ハッピータイム シフト自動運用（4回／日）",
@@ -102,7 +130,11 @@
    "perRun": 1.22,
    "weekTotal": 34,
    "basis": "推定",
-   "note": "11/29 から 25〜30日だけ"
+   "note": "11/29 から 25〜30日だけ",
+   "tokensRead": 54057248,
+   "tokensWrite": 2582636,
+   "tokensOut": 130004,
+   "tokensTotal": 56769888
   },
   {
    "key": "2026-11-23|新投稿をストーリーにシェア（2回／日）",
@@ -115,7 +147,11 @@
    "perRun": 1.66,
    "weekTotal": 23,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 10212454,
+   "tokensWrite": 962542,
+   "tokensOut": 27524,
+   "tokensTotal": 11202520
   },
   {
    "key": "2026-11-23|体験準備チェック（2回／日）",
@@ -128,7 +164,11 @@
    "perRun": 1.28,
    "weekTotal": 18,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 21586460,
+   "tokensWrite": 1333430,
+   "tokensOut": 144788,
+   "tokensTotal": 23064678
   },
   {
    "key": "2026-11-23|体験者のアンケート・音声チェック（3回／日）",
@@ -141,7 +181,11 @@
    "perRun": 0.77,
    "weekTotal": 16,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 20108613,
+   "tokensWrite": 1432305,
+   "tokensOut": 36225,
+   "tokensTotal": 21577143
   },
   {
    "key": "2026-11-23|進捗ボード共有（棚卸し）（4回／日）",
@@ -154,7 +198,11 @@
    "perRun": 0.5,
    "weekTotal": 14,
    "basis": "推定",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 25200000,
+   "tokensWrite": 1680000,
+   "tokensOut": 70000,
+   "tokensTotal": 26950000
   },
   {
    "key": "2026-11-23|SEED 成績表の朝の照らし合わせ（毎日）",
@@ -167,7 +215,11 @@
    "perRun": 1.67,
    "weekTotal": 12,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 3568229,
+   "tokensWrite": 1301783,
+   "tokensOut": 28525,
+   "tokensTotal": 4898537
   },
   {
    "key": "2026-11-23|当日朝のZoomリンク送付（毎時）",
@@ -180,7 +232,11 @@
    "perRun": 0.15,
    "weekTotal": 10,
    "basis": "推定",
-   "note": "11/29 から 1日1回"
+   "note": "11/29 から 1日1回",
+   "tokensRead": 21000000,
+   "tokensWrite": 2100000,
+   "tokensOut": 42000,
+   "tokensTotal": 23142000
   },
   {
    "key": "2026-11-23|モーニングブリーフ（平日）",
@@ -193,7 +249,11 @@
    "perRun": 2.0,
    "weekTotal": 10,
    "basis": "推定",
-   "note": "11/29 に止めた"
+   "note": "11/29 に止めた",
+   "tokensRead": 6000000,
+   "tokensWrite": 600000,
+   "tokensOut": 30000,
+   "tokensTotal": 6630000
   },
   {
    "key": "2026-11-23|Google投稿・Instagram順次予約（毎日）",
@@ -206,7 +266,11 @@
    "perRun": 1.24,
    "weekTotal": 9,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 6215622,
+   "tokensWrite": 899269,
+   "tokensOut": 10682,
+   "tokensTotal": 7125573
   },
   {
    "key": "2026-11-23|30日チャレンジ 残り人数の記録（毎日）",
@@ -219,7 +283,11 @@
    "perRun": 1.2,
    "weekTotal": 8,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 14252413,
+   "tokensWrite": 585074,
+   "tokensOut": 44730,
+   "tokensTotal": 14882217
   },
   {
    "key": "2026-11-23|定休日ストーリー（毎日）",
@@ -232,7 +300,11 @@
    "perRun": 1.1,
    "weekTotal": 8,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 8452556,
+   "tokensWrite": 713314,
+   "tokensOut": 15414,
+   "tokensTotal": 9181284
   },
   {
    "key": "2026-11-23|SEED KPIの更新（毎日）",
@@ -245,7 +317,11 @@
    "perRun": 1.0,
    "weekTotal": 7,
    "basis": "推定",
-   "note": "11/29 から 週1"
+   "note": "11/29 から 週1",
+   "tokensRead": 4900000,
+   "tokensWrite": 420000,
+   "tokensOut": 21000,
+   "tokensTotal": 5341000
   },
   {
    "key": "2026-11-23|生徒用マップページの毎晩更新",
@@ -258,7 +334,11 @@
    "perRun": 0.79,
    "weekTotal": 5.5,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 4926229,
+   "tokensWrite": 483707,
+   "tokensOut": 32298,
+   "tokensTotal": 5442234
   },
   {
    "key": "2026-11-23|口コミ返信（月〜木）",
@@ -271,7 +351,11 @@
    "perRun": 0.87,
    "weekTotal": 3.5,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 3145012,
+   "tokensWrite": 339468,
+   "tokensOut": 6456,
+   "tokensTotal": 3490936
   },
   {
    "key": "2026-11-23|YouTubeコメントの仕分け（2日に1回）",
@@ -284,7 +368,11 @@
    "perRun": 0.98,
    "weekTotal": 3.5,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 4980069,
+   "tokensWrite": 208353,
+   "tokensOut": 13143,
+   "tokensTotal": 5201565
   },
   {
    "key": "2026-11-23|定常業務の完了分を毎日アーカイブ",
@@ -297,7 +385,11 @@
    "perRun": 0.5,
    "weekTotal": 3.5,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 2800000,
+   "tokensWrite": 280000,
+   "tokensOut": 10500,
+   "tokensTotal": 3090500
   },
   {
    "key": "2026-11-23|前日レッスン確認（毎日）",
@@ -310,7 +402,11 @@
    "perRun": 0.3,
    "weekTotal": 2,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 4200000,
+   "tokensWrite": 350000,
+   "tokensOut": 17500,
+   "tokensTotal": 4567500
   },
   {
    "key": "2026-11-23|マップ・AI検索の順位チェック（毎週土曜）",
@@ -323,7 +419,11 @@
    "perRun": 2.11,
    "weekTotal": 2,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 4034624,
+   "tokensWrite": 120332,
+   "tokensOut": 17215,
+   "tokensTotal": 4172171
   },
   {
    "key": "2026-11-23|月次締め・声かけの週次更新・数字を聞く など",
@@ -336,7 +436,11 @@
    "perRun": 0.6,
    "weekTotal": 3,
    "basis": "推定",
-   "note": ""
+   "note": "",
+   "tokensRead": 2500000,
+   "tokensWrite": 250000,
+   "tokensOut": 7500,
+   "tokensTotal": 2757500
   },
   {
    "key": "2026-11-23|タスククリーニング（11/23）",
@@ -349,7 +453,11 @@
    "perRun": 12.8,
    "weekTotal": 12.8,
    "basis": "実測",
-   "note": ""
+   "note": "",
+   "tokensRead": 3495552,
+   "tokensWrite": 524853,
+   "tokensOut": 28034,
+   "tokensTotal": 4048439
   },
   {
    "key": "2026-11-23|Addness Agent 音声認識エラー診断（11/23・2本）",
@@ -362,7 +470,11 @@
    "perRun": 2.7,
    "weekTotal": 5.4,
    "basis": "実測",
-   "note": ""
+   "note": "",
+   "tokensRead": 906443,
+   "tokensWrite": 242589,
+   "tokensOut": 6375,
+   "tokensTotal": 1155407
   },
   {
    "key": "2026-11-23|トークン使用量の表示（11/29・この集計）",
@@ -375,7 +487,11 @@
    "perRun": 15,
    "weekTotal": 15,
    "basis": "推定",
-   "note": "1回目の返事までが実測 2.4"
+   "note": "1回目の返事までが実測 2.4",
+   "tokensRead": 6000000,
+   "tokensWrite": 1000000,
+   "tokensOut": 60000,
+   "tokensTotal": 7060000
   },
   {
    "key": "2026-11-30|父LINEの見張り（Haiku・毎時）→ 新着時だけ本体",
@@ -388,7 +504,11 @@
    "perRun": 0.13,
    "weekTotal": 15,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 10080000,
+   "tokensWrite": 1120000,
+   "tokensOut": 33600,
+   "tokensTotal": 11233600
   },
   {
    "key": "2026-11-30|SEEDカルテを処理してメモに送る（10〜23時）",
@@ -401,7 +521,11 @@
    "perRun": 0.5,
    "weekTotal": 49,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 49000000,
+   "tokensWrite": 4704000,
+   "tokensOut": 68600,
+   "tokensTotal": 53772600
   },
   {
    "key": "2026-11-30|レッスン後の次回予約をLINEから登録（1日1回）",
@@ -414,7 +538,11 @@
    "perRun": 0.31,
    "weekTotal": 2,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 1868223,
+   "tokensWrite": 213955,
+   "tokensOut": 4382,
+   "tokensTotal": 2086560
   },
   {
    "key": "2026-11-30|ハッピータイム シフト自動運用（25〜30日だけ）",
@@ -427,7 +555,11 @@
    "perRun": 1.22,
    "weekTotal": 7,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 11583696,
+   "tokensWrite": 553422,
+   "tokensOut": 27858,
+   "tokensTotal": 12164976
   },
   {
    "key": "2026-11-30|新投稿をストーリーにシェア（2回／日）",
@@ -440,7 +572,11 @@
    "perRun": 1.66,
    "weekTotal": 23,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 10212454,
+   "tokensWrite": 962542,
+   "tokensOut": 27524,
+   "tokensTotal": 11202520
   },
   {
    "key": "2026-11-30|体験準備チェック（2回／日）",
@@ -453,7 +589,11 @@
    "perRun": 1.28,
    "weekTotal": 18,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 21586460,
+   "tokensWrite": 1333430,
+   "tokensOut": 144788,
+   "tokensTotal": 23064678
   },
   {
    "key": "2026-11-30|体験者のアンケート・音声チェック（3回／日）",
@@ -466,7 +606,11 @@
    "perRun": 0.77,
    "weekTotal": 16,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 20108613,
+   "tokensWrite": 1432305,
+   "tokensOut": 36225,
+   "tokensTotal": 21577143
   },
   {
    "key": "2026-11-30|SEED 成績表の朝の照らし合わせ（毎日）",
@@ -479,7 +623,11 @@
    "perRun": 1.67,
    "weekTotal": 12,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 3568229,
+   "tokensWrite": 1301783,
+   "tokensOut": 28525,
+   "tokensTotal": 4898537
   },
   {
    "key": "2026-11-30|Google投稿・Instagram順次予約（毎日）",
@@ -492,7 +640,11 @@
    "perRun": 1.24,
    "weekTotal": 9,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 6215622,
+   "tokensWrite": 899269,
+   "tokensOut": 10682,
+   "tokensTotal": 7125573
   },
   {
    "key": "2026-11-30|30日チャレンジ 残り人数の記録（毎日）",
@@ -505,7 +657,11 @@
    "perRun": 1.2,
    "weekTotal": 8,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 14252413,
+   "tokensWrite": 585074,
+   "tokensOut": 44730,
+   "tokensTotal": 14882217
   },
   {
    "key": "2026-11-30|定休日ストーリー（毎日）",
@@ -518,7 +674,11 @@
    "perRun": 1.1,
    "weekTotal": 8,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 8452556,
+   "tokensWrite": 713314,
+   "tokensOut": 15414,
+   "tokensTotal": 9181284
   },
   {
    "key": "2026-11-30|生徒用マップページの毎晩更新",
@@ -531,7 +691,11 @@
    "perRun": 0.79,
    "weekTotal": 5.5,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 4926229,
+   "tokensWrite": 483707,
+   "tokensOut": 32298,
+   "tokensTotal": 5442234
   },
   {
    "key": "2026-11-30|口コミ返信・YouTubeコメント・アーカイブ・前日確認・順位チェック",
@@ -544,7 +708,11 @@
    "perRun": 0.6,
    "weekTotal": 13,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 17297566,
+   "tokensWrite": 1867074,
+   "tokensOut": 35508,
+   "tokensTotal": 19200148
   },
   {
    "key": "2026-11-30|当日朝のZoomリンク送付（1日1回）・KPI更新（週1）",
@@ -557,7 +725,11 @@
    "perRun": 0.3,
    "weekTotal": 2,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 2400000,
+   "tokensWrite": 240000,
+   "tokensOut": 4800,
+   "tokensTotal": 2644800
   },
   {
    "key": "2026-11-30|月初の診断・効果測定・営業時間切替 など 12/1 前後の物",
@@ -570,7 +742,11 @@
    "perRun": 1.5,
    "weekTotal": 6,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 4800000,
+   "tokensWrite": 480000,
+   "tokensOut": 20000,
+   "tokensTotal": 5300000
   },
   {
    "key": "2026-11-30|人が使う会話（ふだんの量）",
@@ -583,7 +759,11 @@
    "perRun": 6,
    "weekTotal": 25,
    "basis": "見込み",
-   "note": ""
+   "note": "",
+   "tokensRead": 10000000,
+   "tokensWrite": 1600000,
+   "tokensOut": 100000,
+   "tokensTotal": 11700000
   }
  ],
  "meta": [
@@ -598,6 +778,10 @@
   {
    "label": "集計した日時",
    "value": "2026-11-29 11:00 JST"
+  },
+  {
+   "label": "トークンの数え方",
+   "value": "読み＝キャッシュから読み直した入力トークン、書き＝キャッシュに書いた入力トークン、出力＝AIが書いた文のトークン。実測した回の数字×回数。実測していない物は、似た定期タスクの比率から見た推定。"
   }
  ]
 }
