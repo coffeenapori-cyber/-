@@ -95,7 +95,7 @@
       <span>数字を集めた日時：<b data-draw="updated-at">—</b></span>
       <span data-draw="refresh-state">—</span>
       <button class="cu-btn" id="refresh-btn" type="button">今すぐ集め直す（文をコピー）</button>
-      <span class="cu-copied cu-copied-light" id="refresh-copied" hidden>コピーしました。Claude デスクトップアプリの新しいチャットに貼ってください。5分ほどで数字が入れ替わります。</span>
+      <span class="cu-copied cu-copied-light" id="refresh-copied" hidden>コピーしました。Claude アプリの「Code」で新しい会話を開いて貼ってください（普通のチャットでは動きません）。5分ほどで数字が入れ替わります。</span>
     </div>
   </header>
 
@@ -230,7 +230,7 @@
     <p>「プランの％」は、あなたが claude.ai の使用量ページで読んだ値（11/29 14:50 ごろに 79％）と、その時点までの定価換算の合計から、「定価換算 1 ドル分 ＝ プランの何％」を割り出して、ほかの行に当てはめた物です。週は、使用量ページの7日間の枠（水曜 4:00 に切り替わる）に合わせて、水曜はじまりです。11/29 までの定期タスクは、月〜日の週まとめを日数で分けた推定なので、％は ±15％ ほどの目安です（先週が 100％ を少し超えて見えるのも、この推定のためです）。</p>
     <p>トークンの大半は「読み」です。定期タスクが毎回、道具の説明や前の会話を読み直す分で、1回あたり 10〜400 万トークンになります。出力（AIが書いた文）はその 1 ％以下です。</p>
     <p>入っていない物：Claude.ai の普通のチャット、Mac のターミナルで動かした Claude Code、Cowork を手で使った分。</p>
-    <p>数字は毎朝 6:17 ごろ、Claude が自動で集め直します（きのう1日分と、その日の朝までの分）。昼間に最新を見たい時は、上の「今すぐ集め直す（文をコピー）」を押して、Claude デスクトップアプリの新しいチャットに貼ってください。5分ほどで入れ替わります。1回の集め直しは、プランの 0.15〜0.2％ほどです（毎朝、新しい会話で集めます）。</p>
+    <p>数字は毎朝 6:17 ごろ、Claude が自動で集め直します（きのう1日分と、その日の朝までの分）。昼間に最新を見たい時は、上の「今すぐ集め直す（文をコピー）」を押して、Claude アプリの「Code」で新しい会話を開いて貼ってください。5分ほどで入れ替わります。毎朝の集め直しは、1回でプランの約 0.13％を使います（11/29 の実測）。手で集め直す時は、頼む会話の分が足されて約 0.2％です。</p>
   </details>
 </div>
 
@@ -558,7 +558,7 @@
     if (window.cuUpdatedEl) window.cuUpdatedEl.textContent = updatedAt ? fmtJst(updatedAt) : '不明';
     const age = updatedAt ? Date.now() - Date.parse(updatedAt) : Infinity;
     say(Number.isFinite(age) ? `前回から約 ${Math.max(1, Math.round(age / 3600000))} 時間。毎朝 6:17 ごろ自動で集め直します。` : '毎朝 6:17 ごろ自動で集め直します。');
-    const text = "Claude Code Remote のコネクタの道具 fire_trigger で、定期タスク trig_01D74evXRsKr8DW432M749uk（Claude 使用量の毎朝の集め直し（受付））を1回だけ動かしてください。text は「ダッシュボードから頼まれた集め直し」。質問はせず、呼べたかどうかを1行で報告してください。ほかの定期タスクは触らないこと。";
+    const text = "Claude 使用量ダッシュボードの数字を集め直します。道具 create_session（Claude Code Remote）を、次の引数で1回だけ呼んでください。title は「【自動】使用量の集計」、model は「sonnet」、source_url は「https://github.com/coffeenapori-cyber/-」、source_revision は「claude/magical-dijkstra-xrhpq9」、prompt は「これは持ち主に頼まれた、使用量の集め直しです（質問はしないでください）。作業場の『automations/使用量の集め直し/手順.md』を読み、そのとおりに最後まで実行してください。この会話では、CLAUDE.md の『Addness に置く・知らせる』『日誌を書く』『記憶を書く』『commit / push する』は行いません。」。呼べたら「頼みました。5分ほどでダッシュボードの数字が入れ替わります」と1行だけ返してください。自分では集計しない・Addness にも置かないでください（その場で終わる軽い頼みごとです）。";
     const btn = document.getElementById('refresh-btn');
     const ok = document.getElementById('refresh-copied');
     if (btn) btn.onclick = async () => {
