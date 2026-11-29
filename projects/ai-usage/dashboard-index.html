@@ -542,19 +542,29 @@
     const mcp = await claude.use('mcp');
     if (!mcp) { say('この画面からは集め直せません。Claude に「使用量を更新して」と言ってください。'); if (btn) btn.disabled = true; return; }
     let lastAsk = 0; try { lastAsk = Number(localStorage.getItem('cu-last-refresh-ask') || 0); } catch (e) { lastAsk = 0; }
+    const findServer = async () => {
+      let servers = [];
+      try { const r = await mcp.listTools(); servers = (r && r.servers) || []; } catch (e) { servers = []; }
+      const named = servers.filter((s) => s && typeof s.server === 'string');
+      const hit = named.find((s) => /claude[\s_-]*code/i.test(s.server) && (!s.tools || !s.tools.length || s.tools.some((t) => t && t.name === 'fire_trigger')))
+        || named.find((s) => /claude[\s_-]*code/i.test(s.server));
+      return { name: hit ? hit.server : 'Claude Code Remote', found: !!hit, all: named.map((s) => s.server) };
+    };
     const fire = async (why) => {
       if (Date.now() - lastAsk < DEBOUNCE_MS) { say('少し前に集め直しを頼んであります。数分後に開き直してください。'); return; }
       say('集め直しを頼んでいます…'); if (btn) btn.disabled = true;
+      const srv = await findServer();
       try {
-        await mcp.callTool('Claude Code Remote', 'fire_trigger', { trigger_id: TRIGGER_ID, text: why });
+        await mcp.callTool(srv.name, 'fire_trigger', { trigger_id: TRIGGER_ID, text: why });
         lastAsk = Date.now(); try { localStorage.setItem('cu-last-refresh-ask', String(lastAsk)); } catch (e) {}
         say('集め直しを頼みました。Claude が数分かけて集めます。終わったら開き直すと新しい数字になります。');
       } catch (e) {
         const code = e && e.code;
+        const list = srv.all.length ? `この画面から見える連携：${srv.all.join('・')}。` : 'この画面から見える連携はありません。';
         if (code === 'not_in_manifest' || code === 'approval_required' || code === 'consent_required') say('この画面からの集め直しが許可されていません。許可するか、Claude に「使用量を更新して」と言ってください。');
-        else if (code === 'server_not_connected' || code === 'needs_reauth') say('Claude Code Remote の連携がつながっていません。claude.ai の設定 → コネクタで確かめてください。');
+        else if (code === 'server_not_connected' || code === 'needs_reauth' || code === 'selection_required' || code === 'server_not_found') say(`Claude Code の連携（${srv.name}）につながりませんでした（${code}）。${list} Claude に「使用量を更新して」と言ってください。`);
         else if (code === 'blocked_by_policy') say('組織の設定で、この画面からの呼び出しは止められています。Claude に「使用量を更新して」と言ってください。');
-        else say('集め直しを頼めませんでした。Claude に「使用量を更新して」と言ってください。');
+        else say(`集め直しを頼めませんでした（${code || '不明'}）。${list} Claude に「使用量を更新して」と言ってください。`);
       } finally { if (btn) btn.disabled = false; }
     };
     if (btn) btn.onclick = () => fire('ダッシュボードの「今すぐ集め直す」から');
