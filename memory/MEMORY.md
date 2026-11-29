@@ -21,4 +21,5 @@
 - [show-before-building](show-before-building.md) — 作り込む前に、画面は絵で・文面は全文と変えた所で見せる
 - [show-structure-as-pictures](show-structure-as-pictures.md) — 流れ・ツリー・今と案・比較は、文章でなく絵で見せる。絵の中の文字は少なくする
 - [tasks-not-states](tasks-not-states.md) — やることを出す時は、タスクだけを出す。状態の文や、既にあるゴールの言い直しを並べない
+- [confirm-readers-before-automating-output](confirm-readers-before-automating-output.md) — 自動で文章や通知を出す仕組みは、本人が読んでいるかを確かめてから作る・続ける
 - [verify-with-evidence](verify-with-evidence.md) — 「できました」は、終了コード・件数・画面などの実物で確かめてから言う
