@@ -73,6 +73,12 @@
   .cu-ideas-done { margin-top: 10px; }
   .cu-ideas-done .cu-idea { box-shadow: none; border: 1px dashed var(--cu-line); }
   .cu-ideas-done .cu-t { font-weight: 500; color: var(--cu-muted); text-decoration: line-through; }
+  .cu-tabs { display: flex; gap: 6px; flex-wrap: wrap; background: var(--cu-surface); border-radius: 999px; padding: 4px; box-shadow: var(--cu-shadow-s); width: fit-content; max-width: 100%; }
+  .cu-tab { font: inherit; font-size: 14px; font-weight: 700; border: 0; background: none; border-radius: 999px; padding: 8px 14px; min-height: 38px; color: var(--cu-muted); cursor: pointer; white-space: nowrap; }
+  .cu-tab:hover { color: var(--cu-ink); }
+  .cu-tab[aria-pressed="true"] { background: var(--cu-sel); color: #fff; }
+  .cu-tab:focus-visible { outline: 3px solid var(--cu-sel); outline-offset: 2px; }
+  .cu-panel { display: grid; gap: 12px; }
   .cu-foot { color: var(--cu-muted); font-size: 13px; }
   .cu-foot summary { cursor: pointer; font-weight: 700; }
   .cu-foot p { margin: 6px 0; max-width: 62em; line-height: 1.7; }
@@ -136,29 +142,16 @@
     </details>
   </section>
 
-  <section class="cu-sec" id="forecast">
-    <h2>来週の見込みの内訳</h2>
-    <p class="cu-note">今の定期タスクの設定で、来週1週間に動く回数 × 1回あたりの実測。</p>
-    <div class="cu-card cu-tablewrap">
-      <table class="cu-table" data-source="usage" data-row-key="key">
-        <thead>
-          <tr>
-            <th data-field="name">何</th>
-            <th class="cu-r" data-field="runs">回／週</th>
-            <th class="cu-r" data-field="tokensTotal">トークン</th>
-            <th class="cu-r" data-source="usage_pct" data-field="pct">プランの％</th>
-            <th class="cu-r" data-field="weekTotal">定価換算（ドル）</th>
-          </tr>
-        </thead>
-        <tbody data-draw="forecast-body"></tbody>
-      </table>
+  <section class="cu-sec" id="detail">
+    <h2>内訳</h2>
+    <div class="cu-tabs" role="group" aria-label="内訳の切り替え">
+      <button class="cu-tab" type="button" id="tab-auto" data-panel="panel-auto" aria-pressed="true">定期タスクの内訳</button>
+      <button class="cu-tab" type="button" id="tab-human" data-panel="panel-human" aria-pressed="false">会話の内訳</button>
+      <button class="cu-tab" type="button" id="tab-forecast" data-panel="panel-forecast" aria-pressed="false">来週の見込みの内訳</button>
     </div>
-  </section>
-
-  <section class="cu-sec" id="items-auto">
-    <h2>定期タスクの内訳（多い順）</h2>
-    <p class="cu-note">「実測」は実行記録をそのまま足した物、「推定」は直近1回の実測 × 回数。トークンは読み（キャッシュから読み直し）・書き・出力の合計です。</p>
-    <div class="cu-card cu-tablewrap">
+    <div id="panel-auto" class="cu-panel">
+      <p class="cu-note">「実測」は実行記録をそのまま足した物、「推定」は直近1回の実測 × 回数。トークンは読み（キャッシュから読み直し）・書き・出力の合計です。</p>
+      <div class="cu-card cu-tablewrap">
       <table class="cu-table" data-source="usage" data-row-key="key">
         <thead>
           <tr>
@@ -177,12 +170,10 @@
         <tbody data-draw="items-auto-body"></tbody>
       </table>
     </div>
-  </section>
-
-  <section class="cu-sec" id="items-human">
-    <h2>会話の内訳（あなたが手で使った分）</h2>
-    <p class="cu-note">1行が1つの会話。回は、その週に返事をもらった回数です。</p>
-    <div class="cu-card cu-tablewrap">
+    </div>
+    <div id="panel-human" class="cu-panel" hidden>
+      <p class="cu-note">1行が1つの会話。回は、その週に返事をもらった回数です。</p>
+      <div class="cu-card cu-tablewrap">
       <table class="cu-table" data-source="usage" data-row-key="key">
         <thead>
           <tr>
@@ -198,6 +189,24 @@
         </thead>
         <tbody data-draw="items-human-body"></tbody>
       </table>
+    </div>
+    </div>
+    <div id="panel-forecast" class="cu-panel" hidden>
+      <p class="cu-note">今の定期タスクの設定で、来週1週間に動く回数 × 1回あたりの実測。</p>
+      <div class="cu-card cu-tablewrap">
+      <table class="cu-table" data-source="usage" data-row-key="key">
+        <thead>
+          <tr>
+            <th data-field="name">何</th>
+            <th class="cu-r" data-field="runs">回／週</th>
+            <th class="cu-r" data-field="tokensTotal">トークン</th>
+            <th class="cu-r" data-source="usage_pct" data-field="pct">プランの％</th>
+            <th class="cu-r" data-field="weekTotal">定価換算（ドル）</th>
+          </tr>
+        </thead>
+        <tbody data-draw="forecast-body"></tbody>
+      </table>
+    </div>
     </div>
   </section>
 
@@ -482,6 +491,21 @@
   cuRowsTable('items-human-body', 'week_latest', cuIsHuman);
   cuRowsTable('forecast-body', 'week_forecast');
   (() => { const c = document.getElementById('pclose'); const box = document.getElementById('pbox'); if (c && box) c.onclick = () => { box.hidden = true; }; })();
+  (() => {
+    const tabs = [...document.querySelectorAll('.cu-tab')];
+    if (!tabs.length) return;
+    const show = (id) => {
+      for (const t of tabs) { const on = t.dataset.panel === id; t.setAttribute('aria-pressed', String(on)); const p = document.getElementById(t.dataset.panel); if (p) p.hidden = !on; }
+      try { localStorage.setItem('cu-detail-tab', id); } catch (e) {}
+      if (dash.setLink) dash.setLink(id);
+    };
+    for (const t of tabs) t.onclick = () => show(t.dataset.panel);
+    let first = null;
+    try { first = localStorage.getItem('cu-detail-tab'); } catch (e) { first = null; }
+    const fromHash = (location.hash || '').replace('#', '');
+    const want = tabs.find((t) => t.dataset.panel === fromHash) ? fromHash : (tabs.find((t) => t.dataset.panel === first) ? first : tabs[0].dataset.panel);
+    show(want);
+  })();
 </script>
 
 <script>
